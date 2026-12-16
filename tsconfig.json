@@ -10,13 +10,12 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "sourceMap": true,
-    "baseUrl": ".",
     "paths": {
-      "$lib": ["src/lib"],
-      "$lib/*": ["src/lib/*"]
+      "$lib": ["./src/lib"],
+      "$lib/*": ["./src/lib/*"]
     },
     "types": ["svelte"],
-    "lib": ["ES2020", "ES2022.Error", "ESNext.Promise", "DOM", "DOM.Iterable"]
+    "lib": ["ES2020", "ES2022.Error", "ES2024.Promise", "DOM", "DOM.Iterable"]
   },
   "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.svelte", "src/**/*.d.ts"]
 }
