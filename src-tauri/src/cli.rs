@@ -3,7 +3,6 @@ use crate::{
     models::job::{ImportInput, JobStatus},
     services::{import_source::ImportSource, store},
 };
-use fs4::fs_std::FileExt;
 use std::{
     fs::{self, File, OpenOptions},
     io::Read,
@@ -25,10 +24,13 @@ pub fn acquire_instance() -> Result<InstanceLease, String> {
     let file = options
         .open(dir.join("import-owner.lock"))
         .map_err(|e| e.to_string())?;
-    if !file.try_lock_exclusive().map_err(|e| e.to_string())? {
-        return Err("Another GUI or headless instance owns this data directory.".into());
+    match file.try_lock() {
+        Ok(()) => Ok(InstanceLease { _file: file }),
+        Err(fs::TryLockError::WouldBlock) => {
+            Err("Another GUI or headless instance owns this data directory.".into())
+        }
+        Err(fs::TryLockError::Error(e)) => Err(e.to_string()),
     }
-    Ok(InstanceLease { _file: file })
 }
 
 const HELP: &str = "Immich Shuttle headless imports\n\nUsage:\n  immich-shuttle --headless import --request request.json [--confirm-trash]\n  immich-shuttle --headless import --profile ID --source PATH [--album NAME] [--dry-run]\n\nOptions: --source-kind folder|google_photos|icloud|immich, --source-profile ID, --keep\n\nRequests use the same ImportInput JSON as the desktop. Progress and the final result are NDJSON.\nExit 0 means a complete run; 1 means failure or an incomplete result; 2 means invalid arguments.\nCredentials use the OS keychain, or an explicit owner-only JSON map in IMMICH_SHUTTLE_API_KEYS_FILE.\nIMMICH_SHUTTLE_CONFIG_DIR and IMMICH_SHUTTLE_DATA_DIR isolate all configuration, history and logs.\nA dry run never offers deletion. --confirm-trash is required before a delete-enabled request can start.\n";
