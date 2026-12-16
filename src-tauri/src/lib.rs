@@ -2,7 +2,6 @@
 use std::sync::OnceLock;
 use std::{fs, path::Path, time::Duration};
 
-use fs4::fs_std::FileExt;
 #[cfg(target_os = "macos")]
 use tauri::Emitter;
 use tauri::Manager;
@@ -52,8 +51,8 @@ fn temp_artifact_lease(dir: &Path) -> LeaseState {
         .write(true)
         .open(&lock_path)
     {
-        Ok(file) => match file.try_lock_exclusive() {
-            Ok(true) => LeaseState::Released,
+        Ok(file) => match file.try_lock() {
+            Ok(()) => LeaseState::Released,
             _ => LeaseState::Live,
         },
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => LeaseState::NoLease,

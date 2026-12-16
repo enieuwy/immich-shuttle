@@ -269,7 +269,13 @@ fn cache_key(path: &Path, max: u32) -> Option<String> {
     file_identity(&metadata, &mut hasher);
     hasher.update(b":");
     hash_source_edges(&file, size, &mut hasher)?;
-    Some(format!("{:x}", hasher.finalize()))
+    Some(
+        hasher
+            .finalize()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect(),
+    )
 }
 
 /// Signed nanoseconds from the epoch: a pre-1970 mtime (some cameras, some

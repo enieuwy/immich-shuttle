@@ -457,9 +457,11 @@ pub(crate) fn file_volume_identity_resolver_probing(
 }
 
 pub fn list_removable_devices() -> Vec<RemovableDevice> {
-    let disks = Disks::new_with_refreshed_list();
+    // A failed enumeration reports no disks, as sysinfo did before it surfaced the error.
+    let Ok(disks) = Disks::new_with_refreshed_list() else {
+        return Vec::new();
+    };
     let candidates = disks
-        .list()
         .iter()
         .filter_map(|disk| {
             let mount = disk.mount_point().to_string_lossy().to_string();

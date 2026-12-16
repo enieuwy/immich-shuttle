@@ -8,7 +8,6 @@
 //! at that directory. Links are symlinks where possible, falling back to hard
 //! links then a copy. Cleanup removes only the links, never the originals.
 
-use fs4::fs_std::FileExt;
 use std::{
     collections::HashSet,
     fs,
@@ -356,13 +355,13 @@ pub(crate) fn acquire_dir_lock(dir: &Path) -> std::io::Result<fs::File> {
         .write(true)
         .create_new(true)
         .open(dir.join(".lock"))?;
-    if lock.try_lock_exclusive()? {
-        Ok(lock)
-    } else {
-        Err(std::io::Error::new(
+    match lock.try_lock() {
+        Ok(()) => Ok(lock),
+        Err(fs::TryLockError::WouldBlock) => Err(std::io::Error::new(
             std::io::ErrorKind::WouldBlock,
             "temporary artifact lock is already held",
-        ))
+        )),
+        Err(fs::TryLockError::Error(e)) => Err(e),
     }
 }
 
@@ -978,10 +977,13 @@ mod tests {
             .write(true)
             .open(dir.join(".lock"))
             .unwrap();
-        assert!(!second.try_lock_exclusive().unwrap());
+        assert!(matches!(
+            second.try_lock(),
+            Err(fs::TryLockError::WouldBlock)
+        ));
 
         drop(first);
-        assert!(second.try_lock_exclusive().unwrap());
+        second.try_lock().unwrap();
 
         drop(second);
         fs::remove_dir_all(dir).unwrap();

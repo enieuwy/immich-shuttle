@@ -6735,14 +6735,13 @@ mod tests {
             "the staged links must survive a process that may still be reading them"
         );
         // The same probe `prune_stale_temp_artifacts` makes at startup.
-        use fs4::fs_std::FileExt;
         let lock = std::fs::OpenOptions::new()
             .read(true)
             .write(true)
             .open(retained_root.join(".lock"))
             .expect("the lease file is still there");
         assert!(
-            !lock.try_lock_exclusive().expect("the lease is probeable"),
+            matches!(lock.try_lock(), Err(std::fs::TryLockError::WouldBlock)),
             "the retained directory must still hold its lease, so pruning leaves it alone"
         );
         drop(lock);
