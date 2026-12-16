@@ -9,14 +9,14 @@
     children,
     footer,
     actions,
-  } = $props<{
+  }: {
     title?: string;
     brand?: Snippet;
     profile?: Snippet;
     children?: Snippet;
     footer?: Snippet;
     actions?: Snippet;
-  }>();
+  } = $props();
 </script>
 
 <div class="relative isolate grid h-screen grid-rows-[auto_1fr_auto] bg-background text-foreground">
