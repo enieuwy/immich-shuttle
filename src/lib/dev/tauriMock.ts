@@ -33,7 +33,7 @@ function emit(event: string, payload: unknown): void {
 function handle(cmd: string, args: InvokeArgs): unknown {
   // Plugin channels: events never fire in preview, dialogs/opener resolve no-op.
   if (cmd.startsWith("plugin:event|")) {
-    if (cmd.endsWith("listen")) {
+    if (cmd === "plugin:event|listen") {
       const event = args?.event as string | undefined;
       const handler = args?.handler as number | undefined;
       if (event && typeof handler === "number") {
@@ -44,7 +44,7 @@ function handle(cmd: string, args: InvokeArgs): unknown {
       }
       return Math.floor(Math.random() * 1e9);
     }
-    if (cmd.endsWith("unlisten")) {
+    if (cmd === "plugin:event|unlisten") {
       const event = args?.event as string | undefined;
       const eventId = args?.eventId as number | undefined;
       if (event && typeof eventId === "number") eventListeners.get(event)?.delete(eventId);
@@ -201,6 +201,18 @@ export function installTauriMock(): void {
 
   Object.defineProperty(window, "__TAURI_INTERNALS__", {
     value: internals,
+    writable: true,
+    configurable: true,
+  });
+
+  // @tauri-apps/api's unlisten() calls this synchronously before it invokes
+  // plugin:event|unlisten; the real event plugin drops the callback here.
+  Object.defineProperty(window, "__TAURI_EVENT_PLUGIN_INTERNALS__", {
+    value: {
+      unregisterListener(_event: string, eventId: number) {
+        Reflect.deleteProperty(window, `_${eventId}`);
+      },
+    },
     writable: true,
     configurable: true,
   });
