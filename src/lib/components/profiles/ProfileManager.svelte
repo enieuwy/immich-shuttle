@@ -9,10 +9,13 @@
   import type { Profile } from "$lib/types";
   import { Button } from "$lib/components/ui/button";
 
-  let { onDone = () => {}, initialEdit = null } = $props<{
+  let {
+    onDone = () => {},
+    initialEdit = null,
+  }: {
     onDone?: () => void;
     initialEdit?: Profile | null;
-  }>();
+  } = $props();
 
   let editing = $state<Profile | null>(null);
   let creating = $state(false);

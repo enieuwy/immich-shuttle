@@ -5,7 +5,7 @@
   import { Button } from "$lib/components/ui/button";
   import logoUrl from "$lib/assets/logo.png";
 
-  let { onDone = () => {} } = $props<{ onDone?: () => void }>();
+  let { onDone = () => {} }: { onDone?: () => void } = $props();
 
   let step = $state(1);
 

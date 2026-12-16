@@ -12,11 +12,11 @@
     profile = null,
     onSaved = () => {},
     onCancel = () => {},
-  } = $props<{
+  }: {
     profile?: Profile | null;
     onSaved?: () => void;
     onCancel?: () => void;
-  }>();
+  } = $props();
 
   let serverUrl = $state("");
   let lanServerUrl = $state("");

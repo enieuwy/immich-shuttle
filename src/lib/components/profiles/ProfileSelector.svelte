@@ -13,7 +13,7 @@
     DropdownMenuTrigger,
   } from "$lib/components/ui/dropdown-menu";
 
-  let { onManage = () => {} } = $props<{ onManage?: () => void }>();
+  let { onManage = () => {} }: { onManage?: () => void } = $props();
 
   let selected = $derived($activeProfile?.id ?? "");
 
