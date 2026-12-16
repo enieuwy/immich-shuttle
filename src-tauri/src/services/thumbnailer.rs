@@ -519,18 +519,10 @@ fn is_supported_format(ext: &str) -> bool {
         ext,
         "jpg" | "jpeg" | "png" | "tif" | "tiff" | "webp" | "gif" | "bmp"
     );
-    if portable || is_raw_ext(ext) {
-        return true;
-    }
-
-    #[cfg(any(target_os = "macos", windows))]
-    {
-        matches!(ext, "mp4" | "mov" | "m4v" | "avi" | "mkv" | "heic" | "heif")
-    }
-    #[cfg(not(any(target_os = "macos", windows)))]
-    {
-        false
-    }
+    // Video and HEIF decode through the platform codecs, which Linux lacks.
+    let platform = cfg!(any(target_os = "macos", windows))
+        && matches!(ext, "mp4" | "mov" | "m4v" | "avi" | "mkv" | "heic" | "heif");
+    portable || is_raw_ext(ext) || platform
 }
 
 fn to_result(path_str: &str, file: &Path) -> Result<ThumbResult, String> {
