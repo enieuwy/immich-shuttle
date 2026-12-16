@@ -83,6 +83,21 @@ ignore = [
   # phf 0.8 will never take. Runs in build scripts at compile time, not in the
   # app, and nothing there installs a custom logger.
   "RUSTSEC-2026-0097",
+
+  # zvariant, zvariant_derive, zbus_names — unmaintained as standalone crates;
+  # merged into zbus 6. Owner: tauri plugins and keyring, through
+  # `tauri-plugin-notification -> notify-rust -> zbus`, `keyring ->
+  # secret-service -> zbus`, and the opener and single-instance plugins, all
+  # pinned to zbus 5. Clears when they move to zbus 6. Linux only.
+  "RUSTSEC-2026-0370", # zvariant
+  "RUSTSEC-2026-0371", # zbus_names
+  "RUSTSEC-2026-0372", # zvariant_derive
+
+  # chrono — unmaintained, all versions. Owners: `trash` (direct dependency, for
+  # trash timestamps) and immich-shuttle itself (RFC 3339 capture-date parsing
+  # in services/import_actions.rs). Dropping our own use would not take chrono
+  # out of the graph while `trash` needs it; migrate both together.
+  "RUSTSEC-2026-0543",
 ]
 
 [output]
