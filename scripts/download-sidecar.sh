@@ -89,7 +89,10 @@ echo "Verified checksum for ${RELEASE_ASSET} against repo-pinned SHA-256"
 if [[ "${RELEASE_ASSET}" == *.tar.gz ]]; then
   tar -xzf "${TMP_FILE}" -C "${TMP_DIR}"
 elif [[ "${RELEASE_ASSET}" == *.zip ]]; then
-  unzip -o "${TMP_FILE}" -d "${TMP_DIR}" >/dev/null
+  # Only the Windows asset is a zip. Git for Windows no longer ships unzip, but
+  # every Windows host has PowerShell's Expand-Archive.
+  powershell.exe -NoProfile -NonInteractive -Command \
+    "Expand-Archive -LiteralPath '$(cygpath -w "${TMP_FILE}")' -DestinationPath '$(cygpath -w "${TMP_DIR}")' -Force"
 else
   echo "Unsupported asset archive format: ${RELEASE_ASSET}" >&2
   exit 1
