@@ -45,7 +45,7 @@ keyring = { version = "4", default-features = false, features = ["v1"] }
 # merits against a real private-CA server rather than as a side effect of
 # removing a lockfile entry that costs nothing. No source change is required
 # when that day comes: 0.13 compiles as-is with features ["json", "rustls"].
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-tls"] }
 uuid = { version = "1", features = ["v4"] }
 sysinfo = "0.40"
 walkdir = "3"
