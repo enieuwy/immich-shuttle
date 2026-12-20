@@ -81,7 +81,7 @@ jobs:
   # off push and pull_request, so the per-push cost stays Linux + Windows.
   macos-app:
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-14
+    runs-on: macos-26
     env:
       TARGET: aarch64-apple-darwin
 
